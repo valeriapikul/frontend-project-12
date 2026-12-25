@@ -11,3 +11,41 @@ body {
 
 h1 { margin: 0; }
 p { color: #465e7d; }
+
+.login {
+  box-sizing: border-box;
+  width: min(24rem, 92vw);
+  padding: 2rem;
+  background: white;
+  border-radius: 1rem;
+  box-shadow: 0 8px 32px #172a4612;
+}
+
+.login form {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.login input, .login button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.login input {
+  margin-top: 0.375rem;
+  border: 1px solid #aebdd0;
+}
+
+.login button {
+  border: 0;
+  background: #2456bd;
+  color: white;
+  cursor: pointer;
+}
+
+.login button:hover { background: #194397; }
