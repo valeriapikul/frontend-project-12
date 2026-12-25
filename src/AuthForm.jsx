@@ -1,31 +1,32 @@
+import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { authenticate } from './auth.js'
 
-const required = 'Обязательное поле'
-const signupRules = {
+const signupRules = (t) => ({
   username(value) {
     const name = value.trim()
-    if (!name) return required
-    return name.length < 3 || name.length > 20 ? 'От 3 до 20 символов' : null
+    if (!name) return t('validation.required')
+    return name.length < 3 || name.length > 20 ? t('validation.length') : null
   },
   password(value) {
-    if (!value) return required
-    return value.length < 6 ? 'Не менее 6 символов' : null
+    if (!value) return t('validation.required')
+    return value.length < 6 ? t('validation.passwordLength') : null
   },
   confirmPassword(value, values) {
-    if (!value) return required
-    return value !== values.password ? 'Пароли должны совпадать' : null
+    if (!value) return t('validation.required')
+    return value !== values.password ? t('validation.mismatch') : null
   },
-}
+})
 
 export default function AuthForm({ signup }) {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const form = useForm({
     initialValues: { username: '', password: '', confirmPassword: '' },
-    validate: signup ? signupRules : undefined,
+    validate: signup ? signupRules(t) : undefined,
   })
 
   const handleSubmit = async ({ username, password }) => {
@@ -37,12 +38,12 @@ export default function AuthForm({ signup }) {
       if (success) {
         navigate('/', { replace: true })
       } else if (signup) {
-        form.setFieldError('username', 'Такой пользователь уже существует')
+        form.setFieldError('username', t('auth.exists'))
       } else {
-        setError('Неверные имя пользователя или пароль')
+        setError(t('auth.invalid'))
       }
     } catch {
-      setError(signup ? 'Не удалось зарегистрироваться. Попробуйте ещё раз.' : 'Не удалось войти. Попробуйте ещё раз.')
+      setError(signup ? t('auth.signupError') : t('auth.loginError'))
     }
   }
 
@@ -61,15 +62,15 @@ export default function AuthForm({ signup }) {
 
   return (
     <main className="login">
-      <h1>{signup ? 'Регистрация' : 'Вход в чат'}</h1>
+      <h1>{signup ? t('auth.registration') : t('auth.loginTitle')}</h1>
       <form noValidate onSubmit={form.onSubmit(handleSubmit)}>
-        {field('username', 'Имя пользователя', 'username')}
-        {field('password', 'Пароль', signup ? 'new-password' : 'current-password')}
-        {signup && field('confirmPassword', 'Подтвердите пароль', 'new-password')}
+        {field('username', t('auth.username'), 'username')}
+        {field('password', t('auth.password'), signup ? 'new-password' : 'current-password')}
+        {signup && field('confirmPassword', t('auth.confirmPassword'), 'new-password')}
         {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={form.submitting}>{signup ? 'Зарегистрироваться' : 'Войти'}</button>
+        <button type="submit" disabled={form.submitting}>{signup ? t('auth.signup') : t('auth.login')}</button>
       </form>
-      {signup ? <Link to="/login">Войти</Link> : <Link to="/signup">Регистрация</Link>}
+      {signup ? <Link to="/login">{t('auth.login')}</Link> : <Link to="/signup">{t('auth.registration')}</Link>}
     </main>
   )
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { request } from './chatApi.js'
@@ -9,6 +10,7 @@ function appendMessage(messages, message) {
 }
 
 function Composer({ channelId, onMessage }) {
+  const { t } = useTranslation()
   const [draft, setDraft] = useState('')
   const send = useMutation({
     networkMode: 'always',
@@ -28,15 +30,15 @@ function Composer({ channelId, onMessage }) {
 
   return (
     <footer>
-      {send.isError && <p role="alert">Нет подтверждения отправки. Проверьте чат перед повторной отправкой.</p>}
+      {send.isError && <p role="alert">{t('chat.sendError')}</p>}
       <form onSubmit={submit}>
-        <input autoFocus aria-label="Новое сообщение" placeholder="Напишите сообщение…"
+        <input autoFocus aria-label={t('chat.newMessage')} placeholder={t('chat.placeholder')}
           value={draft} onChange={event => {
             if (send.isError) send.reset()
             setDraft(event.target.value)
           }} readOnly={send.isPending} />
         <button disabled={!draft.trim() || send.isPending}>
-          {send.isPending ? 'Отправка…' : 'Отправить'}
+          {send.isPending ? t('chat.sending') : t('common.send')}
         </button>
       </form>
     </footer>
@@ -44,6 +46,7 @@ function Composer({ channelId, onMessage }) {
 }
 
 export default function Chat({ socket }) {
+  const { t } = useTranslation()
   const [connected, setConnected] = useState(socket.connected)
   const incoming = useRef(null)
   const channels = useQuery({
@@ -119,15 +122,15 @@ export default function Chat({ socket }) {
   if (channels.isLoadingError || messages.isLoadingError) {
     return (
       <main>
-        <p role="alert">Не удалось загрузить чат.</p>
-        <button onClick={() => { channels.refetch(); messages.refetch() }}>Повторить</button>
+        <p role="alert">{t('chat.loadError')}</p>
+        <button onClick={() => { channels.refetch(); messages.refetch() }}>{t('common.retry')}</button>
       </main>
     )
   }
   if (channels.isPending || messages.isPending) {
-    return <p role="status">{channels.isPaused || messages.isPaused ? 'Ожидание сети…' : 'Загрузка чата…'}</p>
+    return <p role="status">{channels.isPaused || messages.isPaused ? t('chat.waiting') : t('chat.loading')}</p>
   }
-  if (!current) return <p>Пока нет каналов</p>
+  if (!current) return <p>{t('chat.noChannels')}</p>
 
   return (
     <main className="chat">
@@ -135,12 +138,12 @@ export default function Chat({ socket }) {
       <section>
         <h2># {current.name}</h2>
         <div role="log" ref={log}>
-          {!visible.length && <p>В этом канале пока нет сообщений.</p>}
+          {!visible.length && <p>{t('chat.empty')}</p>}
           {visible.map(({ id, username, body }) => (
             <p key={id}><strong>{username}</strong> {body}</p>
           ))}
         </div>
-        {!connected && <p role="status">Восстанавливаем соединение…</p>}
+        {!connected && <p role="status">{t('chat.reconnecting')}</p>}
         <Composer key={current.id} channelId={current.id} onMessage={receive} />
       </section>
     </main>

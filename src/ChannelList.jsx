@@ -1,17 +1,13 @@
+import { useTranslation } from 'react-i18next'
 import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { request } from './chatApi.js'
 import { useChatStore } from './chatStore.js'
 
-const titles = {
-  add: 'Добавить канал',
-  rename: 'Переименовать канал',
-  remove: 'Удалить канал',
-}
-const checkLength = hasLength({ min: 3, max: 20 }, 'От 3 до 20 символов')
-
 function ChannelDialog({ action, channel, channels, onRemove }) {
+  const { t } = useTranslation()
+  const checkLength = hasLength({ min: 3, max: 20 }, t('validation.length'))
   const dialog = useRef(null)
   const input = useRef(null)
   const confirm = useRef(null)
@@ -25,7 +21,7 @@ function ChannelDialog({ action, channel, channels, onRemove }) {
         const name = value.trim()
         const duplicate = channels.some(item => item.id !== channel?.id
           && item.name.toLowerCase() === name.toLowerCase())
-        return checkLength(name) || (duplicate ? 'Должно быть уникальным' : null)
+        return checkLength(name) || (duplicate ? t('validation.unique') : null)
       },
     },
   })
@@ -72,22 +68,22 @@ function ChannelDialog({ action, channel, channels, onRemove }) {
       event.preventDefault()
       if (!save.isPending) setModal(null)
     }}>
-      <h2 id="dialog-title">{titles[action]}</h2>
+      <h2 id="dialog-title">{t(`channels.${action}`)}</h2>
       <form onSubmit={submit}>
-        {removing ? <p>Удалить канал «# {channel.name}» и все его сообщения?</p> : (
+        {removing ? <p>{t('channels.confirm', { name: channel.name })}</p> : (
           <>
-            <label htmlFor="channel-name">Имя канала</label>
+            <label htmlFor="channel-name">{t('channels.name')}</label>
             <input id="channel-name" ref={input} readOnly={save.isPending}
               aria-describedby="name-error" {...form.getInputProps('name', { withError: false })} />
             <span id="name-error" role="alert">{form.errors.name}</span>
           </>
         )}
-        {save.isError && <p role="alert">Не удалось сохранить изменения. Попробуйте ещё раз.</p>}
+        {save.isError && <p role="alert">{t('channels.error')}</p>}
         <div className="actions">
           <button className="cancel" type="button" disabled={save.isPending}
-            onClick={() => setModal(null)}>Отменить</button>
+            onClick={() => setModal(null)}>{t('common.cancel')}</button>
           <button className={removing ? 'danger' : ''} disabled={save.isPending}
-            ref={confirm}>{removing ? 'Удалить' : 'Отправить'}</button>
+            ref={confirm}>{removing ? t('common.remove') : t('common.send')}</button>
         </div>
       </form>
     </dialog>
@@ -95,6 +91,7 @@ function ChannelDialog({ action, channel, channels, onRemove }) {
 }
 
 export default function ChannelList({ channels, currentId, onRemove }) {
+  const { t } = useTranslation()
   const { modal, setModal, selectChannel } = useChatStore()
   const target = channels.find(item => item.id === modal?.id)
   const active = useRef(null)
@@ -113,10 +110,10 @@ export default function ChannelList({ channels, currentId, onRemove }) {
   }
 
   return (
-    <nav aria-label="Каналы">
+    <nav aria-label={t('channels.title')}>
       <header>
-        <h2>Каналы</h2>
-        <button aria-label="Добавить канал" onClick={() => setModal({ action: 'add' })}>+</button>
+        <h2>{t('channels.title')}</h2>
+        <button aria-label={t('channels.add')} onClick={() => setModal({ action: 'add' })}>+</button>
       </header>
       {channels.map(({ id, name, removable }) => (
         <div className="channel" key={id} ref={id === currentId ? active : null}>
@@ -125,9 +122,9 @@ export default function ChannelList({ channels, currentId, onRemove }) {
             <details name="channels" onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
             }}>
-              <summary aria-label={`Управление каналом # ${name}`}>▾</summary>
-              <button onClick={event => open(event, 'rename', id)}>Переименовать</button>
-              <button onClick={event => open(event, 'remove', id)}>Удалить</button>
+              <summary aria-label={t('channels.manage', { name })}>▾</summary>
+              <button onClick={event => open(event, 'rename', id)}>{t('channels.renameButton')}</button>
+              <button onClick={event => open(event, 'remove', id)}>{t('common.remove')}</button>
             </details>
           )}
         </div>
