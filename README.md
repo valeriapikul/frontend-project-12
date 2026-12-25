@@ -1,5 +1,7 @@
 # Чат (Slack)
 
+[Открыть чат на Render](https://hexlet-chat-valeriapikul.onrender.com/)
+
 [![hexlet-check](https://github.com/valeriapikul/frontend-project-12/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/valeriapikul/frontend-project-12/actions)
 
 Напишите real-time приложение на React, используя AJAX, REST, websockets, React (с хуками) + Zustand + TanStack Query + @mantine/form
@@ -33,7 +35,7 @@ Vite проксирует запросы к API и Socket.IO на порт 5001.
 
 ## Render
 
-Файл `render.yaml` описывает веб-сервис на бесплатном тарифе для деплоя через Blueprint.
+Сервис подключён по публичному адресу репозитория. Чтобы опубликовать изменения из `main`, выберите в Render **Manual Deploy → Deploy latest commit**. Для развёртывания через Blueprint предусмотрен `render.yaml`.
 
 ---
 
