@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  font: 1rem system-ui, sans-serif;
+  background: #f3f6fb;
+  color: #172a46;
+  text-align: center;
+}
+
+h1 { margin: 0; }
+p { color: #465e7d; }
