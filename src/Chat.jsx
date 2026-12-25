@@ -3,6 +3,7 @@ import { notifyError } from './notifications.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { request } from './chatApi.js'
+import { cleanText } from './profanity.js'
 import { useChatStore } from './chatStore.js'
 import ChannelList from './ChannelList.jsx'
 
@@ -16,7 +17,7 @@ function Composer({ channelId, onMessage }) {
   const send = useMutation({
     networkMode: 'always',
     mutationFn: body => request('messages', {
-      body, channelId, username: localStorage.getItem('username'),
+      body: cleanText(body), channelId, username: localStorage.getItem('username'),
     }),
     onError: error => notifyError(t, error, 'chat.sendError'),
     onSuccess: (message) => {

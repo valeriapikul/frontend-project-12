@@ -5,6 +5,7 @@ import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 import { request } from './chatApi.js'
+import { cleanText } from './profanity.js'
 import { useChatStore } from './chatStore.js'
 
 function ChannelDialog({ action, channel, channels, onRemove }) {
@@ -20,7 +21,7 @@ function ChannelDialog({ action, channel, channels, onRemove }) {
     initialValues: { name: channel?.name ?? '' },
     validate: {
       name: (value) => {
-        const name = value.trim()
+        const name = cleanText(value.trim())
         const duplicate = channels.some(item => item.id !== channel?.id
           && item.name.toLowerCase() === name.toLowerCase())
         return checkLength(name) || (duplicate ? t('validation.unique') : null)
@@ -64,7 +65,7 @@ function ChannelDialog({ action, channel, channels, onRemove }) {
     event.preventDefault()
     if (save.isPending) return
     if (removing) save.mutate()
-    else form.onSubmit(({ name }) => save.mutate(name.trim()), () => input.current?.focus())(event)
+    else form.onSubmit(({ name }) => save.mutate(cleanText(name.trim())), () => input.current?.focus())(event)
   }
 
   return (
