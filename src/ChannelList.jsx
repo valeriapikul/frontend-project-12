@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next'
+import toast from 'react-hot-toast'
+import { notifyError } from './notifications.js'
 import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
@@ -32,7 +34,9 @@ function ChannelDialog({ action, channel, channels, onRemove }) {
       const path = `channels/${channel.id}`
       return removing ? request(path, undefined, 'DELETE') : request(path, { name }, 'PATCH')
     },
+    onError: error => notifyError(t, error, 'channels.error'),
     onSuccess: (result) => {
+      toast.success(t(`channels.success.${action}`))
       if (removing) {
         onRemove(result)
       } else {

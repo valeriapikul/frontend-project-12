@@ -1,3 +1,4 @@
+import { notifyError } from './notifications.js'
 import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
@@ -42,8 +43,10 @@ export default function AuthForm({ signup }) {
       } else {
         setError(t('auth.invalid'))
       }
-    } catch {
-      setError(signup ? t('auth.signupError') : t('auth.loginError'))
+    } catch (reason) {
+      const key = signup ? 'auth.signupError' : 'auth.loginError'
+      notifyError(t, reason, key)
+      setError(t(key))
     }
   }
 

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { notifyError } from './notifications.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { request } from './chatApi.js'
@@ -17,6 +18,7 @@ function Composer({ channelId, onMessage }) {
     mutationFn: body => request('messages', {
       body, channelId, username: localStorage.getItem('username'),
     }),
+    onError: error => notifyError(t, error, 'chat.sendError'),
     onSuccess: (message) => {
       setDraft('')
       onMessage(message)
@@ -98,7 +100,10 @@ export default function Chat({ socket }) {
       refreshChannels()
       client.invalidateQueries({ queryKey: ['messages'] })
     }
-    const disconnect = () => setConnected(false)
+    const disconnect = () => {
+      setConnected(false)
+      notifyError(t, null, 'common.networkError')
+    }
     socket.on('newMessage', receive)
     socket.on('newChannel', refreshChannels)
     socket.on('renameChannel', refreshChannels)
@@ -113,7 +118,7 @@ export default function Chat({ socket }) {
       socket.off('connect', refresh)
       socket.off('disconnect', disconnect)
     }
-  }, [client, socket, receive, removeChannel])
+  }, [client, socket, receive, removeChannel, t])
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
