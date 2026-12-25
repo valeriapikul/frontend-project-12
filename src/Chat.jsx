@@ -1,18 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { request } from './chatApi.js'
 import { useChatStore } from './chatStore.js'
 
-function Composer({ channelId }) {
+function appendMessage(messages, message) {
+  return messages.some(item => item.id === message.id) ? messages : [...messages, message]
+}
+
+function Composer({ channelId, onMessage }) {
   const [draft, setDraft] = useState('')
-  const client = useQueryClient()
   const send = useMutation({
+    networkMode: 'always',
     mutationFn: body => request('messages', {
       body, channelId, username: localStorage.getItem('username'),
     }),
-    onSuccess: () => {
+    onSuccess: (message) => {
       setDraft('')
-      client.invalidateQueries({ queryKey: ['messages'] })
+      onMessage(message)
     },
   })
 
@@ -23,23 +27,50 @@ function Composer({ channelId }) {
 
   return (
     <footer>
-      {send.isError && <p role="alert">Не удалось отправить сообщение. Попробуйте ещё раз.</p>}
+      {send.isError && <p role="alert">Нет подтверждения отправки. Проверьте чат перед повторной отправкой.</p>}
       <form onSubmit={submit}>
         <input aria-label="Новое сообщение" placeholder="Напишите сообщение…"
-          value={draft} onChange={event => setDraft(event.target.value)} readOnly={send.isPending} />
-        <button disabled={!draft.trim() || send.isPending}>Отправить</button>
+          value={draft} onChange={event => {
+            if (send.isError) send.reset()
+            setDraft(event.target.value)
+          }} readOnly={send.isPending} />
+        <button disabled={!draft.trim() || send.isPending}>
+          {send.isPending ? 'Отправка…' : 'Отправить'}
+        </button>
       </form>
     </footer>
   )
 }
 
 export default function Chat({ socket }) {
+  const [connected, setConnected] = useState(socket.connected)
+  const incoming = useRef(null)
   const channels = useQuery({ queryKey: ['channels'], queryFn: () => request('channels') })
-  const messages = useQuery({ queryKey: ['messages'], queryFn: () => request('messages') })
+  const messages = useQuery({
+    queryKey: ['messages'],
+    refetchInterval: connected ? false : 5000,
+    queryFn: async () => {
+      // Keep events received while the server was preparing the history.
+      const buffer = []
+      incoming.current = buffer
+      try {
+        const history = await request('messages')
+        return buffer.reduce(appendMessage, history)
+      } finally {
+        if (incoming.current === buffer) incoming.current = null
+      }
+    },
+  })
   const { currentChannelId, selectChannel } = useChatStore()
   const client = useQueryClient()
+  const receive = useCallback((message) => {
+    incoming.current?.push(message)
+    client.setQueryData(['messages'], history => history && appendMessage(history, message))
+  }, [client])
   const log = useRef(null)
-  const current = channels.data?.find(channel => channel.id === currentChannelId) ?? channels.data?.[0]
+  const current = channels.data?.find(channel => channel.id === currentChannelId)
+    ?? channels.data?.find(channel => channel.name.toLowerCase() === 'general')
+    ?? channels.data?.[0]
   const visible = messages.data?.filter(message => message.channelId === current?.id) ?? []
 
   useEffect(() => {
@@ -47,14 +78,20 @@ export default function Chat({ socket }) {
   }, [current, currentChannelId, selectChannel])
 
   useEffect(() => {
-    const refresh = () => client.invalidateQueries({ queryKey: ['messages'] })
-    socket.on('newMessage', refresh)
-    socket.on('connect', refresh)
-    return () => {
-      socket.off('newMessage', refresh)
-      socket.off('connect', refresh)
+    const refresh = () => {
+      setConnected(true)
+      client.invalidateQueries({ queryKey: ['messages'] })
     }
-  }, [client, socket])
+    const disconnect = () => setConnected(false)
+    socket.on('newMessage', receive)
+    socket.on('connect', refresh)
+    socket.on('disconnect', disconnect)
+    return () => {
+      socket.off('newMessage', receive)
+      socket.off('connect', refresh)
+      socket.off('disconnect', disconnect)
+    }
+  }, [client, socket, receive])
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
@@ -68,7 +105,9 @@ export default function Chat({ socket }) {
       </main>
     )
   }
-  if (channels.isPending || messages.isPending) return <p role="status">Загрузка чата…</p>
+  if (channels.isPending || messages.isPending) {
+    return <p role="status">{channels.isPaused || messages.isPaused ? 'Ожидание сети…' : 'Загрузка чата…'}</p>
+  }
   if (!current) return <p>Пока нет каналов</p>
 
   return (
@@ -89,7 +128,8 @@ export default function Chat({ socket }) {
             <p key={id}><strong>{username}</strong> {body}</p>
           ))}
         </div>
-        <Composer key={current.id} channelId={current.id} />
+        {!connected && <p role="status">Восстанавливаем соединение…</p>}
+        <Composer key={current.id} channelId={current.id} onMessage={receive} />
       </section>
     </main>
   )

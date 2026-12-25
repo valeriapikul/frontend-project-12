@@ -3,6 +3,7 @@ import { getToken } from './auth.js'
 export async function request(resource, data) {
   const token = getToken()
   const response = await fetch(`/api/v1/${resource}`, {
+    signal: AbortSignal.timeout(15000),
     method: data ? 'POST' : 'GET',
     headers: {
       Authorization: `Bearer ${token}`,
