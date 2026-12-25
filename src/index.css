@@ -126,3 +126,45 @@ p { color: #465e7d; }
   .chat form { flex-direction: column; }
   .chat h2, .chat nav button { padding: 0.7rem 0.2rem; font-size: 0.9rem; }
 }
+
+.chat { grid-template-rows: minmax(0, 1fr); }
+.chat nav header, .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chat nav header {
+  position: sticky;
+  top: 0;
+  background: #e6edf9;
+  z-index: 1;
+  padding-block: 0.5rem;
+}
+.chat nav header button { width: auto; padding: 0.3rem 0.6rem; }
+.channel { position: relative; }
+.channel:has(details) > button { width: calc(100% - 1.8rem); }
+.channel summary {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding-block: 0.55rem;
+  width: 1.8rem;
+  text-align: center;
+  list-style: none;
+  cursor: pointer;
+}
+.channel details[open] { background: white; border-radius: 0.5rem; }
+.chat details button, .chat .cancel { background: white; color: #2456bd; }
+.chat dialog {
+  width: min(22rem, 80vw);
+  border: none;
+  border-radius: 1rem;
+  color: inherit;
+}
+.chat dialog::backdrop { background: #172a4670; }
+.chat dialog h2 { padding: 0 0 1rem; }
+.chat dialog form { flex-direction: column; }
+.chat dialog [role="alert"] { color: #b42318; }
+.chat .danger { background: #b42318; }

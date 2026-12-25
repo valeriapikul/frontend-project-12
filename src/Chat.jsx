@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { request } from './chatApi.js'
 import { useChatStore } from './chatStore.js'
+import ChannelList from './ChannelList.jsx'
 
 function appendMessage(messages, message) {
   return messages.some(item => item.id === message.id) ? messages : [...messages, message]
@@ -29,7 +30,7 @@ function Composer({ channelId, onMessage }) {
     <footer>
       {send.isError && <p role="alert">Нет подтверждения отправки. Проверьте чат перед повторной отправкой.</p>}
       <form onSubmit={submit}>
-        <input aria-label="Новое сообщение" placeholder="Напишите сообщение…"
+        <input autoFocus aria-label="Новое сообщение" placeholder="Напишите сообщение…"
           value={draft} onChange={event => {
             if (send.isError) send.reset()
             setDraft(event.target.value)
@@ -45,7 +46,11 @@ function Composer({ channelId, onMessage }) {
 export default function Chat({ socket }) {
   const [connected, setConnected] = useState(socket.connected)
   const incoming = useRef(null)
-  const channels = useQuery({ queryKey: ['channels'], queryFn: () => request('channels') })
+  const channels = useQuery({
+    queryKey: ['channels'],
+    queryFn: () => request('channels'),
+    refetchInterval: connected ? false : 5000,
+  })
   const messages = useQuery({
     queryKey: ['messages'],
     refetchInterval: connected ? false : 5000,
@@ -77,21 +82,35 @@ export default function Chat({ socket }) {
     if (current && current.id !== currentChannelId) selectChannel(current.id)
   }, [current, currentChannelId, selectChannel])
 
+  const removeChannel = useCallback(({ id }) => {
+    client.setQueryData(['channels'], list => list?.filter(channel => channel.id !== id))
+    client.setQueryData(['messages'], list => list?.filter(message => message.channelId !== id))
+    client.invalidateQueries({ queryKey: ['channels'] })
+  }, [client])
+
   useEffect(() => {
+    const refreshChannels = () => client.invalidateQueries({ queryKey: ['channels'] })
     const refresh = () => {
       setConnected(true)
+      refreshChannels()
       client.invalidateQueries({ queryKey: ['messages'] })
     }
     const disconnect = () => setConnected(false)
     socket.on('newMessage', receive)
+    socket.on('newChannel', refreshChannels)
+    socket.on('renameChannel', refreshChannels)
+    socket.on('removeChannel', removeChannel)
     socket.on('connect', refresh)
     socket.on('disconnect', disconnect)
     return () => {
       socket.off('newMessage', receive)
+      socket.off('newChannel', refreshChannels)
+      socket.off('renameChannel', refreshChannels)
+      socket.off('removeChannel', removeChannel)
       socket.off('connect', refresh)
       socket.off('disconnect', disconnect)
     }
-  }, [client, socket, receive])
+  }, [client, socket, receive, removeChannel])
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
@@ -112,14 +131,7 @@ export default function Chat({ socket }) {
 
   return (
     <main className="chat">
-      <nav aria-label="Каналы">
-        <h2>Каналы</h2>
-        {channels.data.map(({ id, name }) => (
-          <button key={id} aria-pressed={id === current.id} onClick={() => selectChannel(id)}>
-            # {name}
-          </button>
-        ))}
-      </nav>
+      <ChannelList channels={channels.data} currentId={current.id} onRemove={removeChannel} />
       <section>
         <h2># {current.name}</h2>
         <div role="log" ref={log}>
