@@ -1,7 +1,23 @@
 import Chat from './Chat.jsx'
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
-import { getToken } from './auth.js'
-import Login from './Login.jsx'
+import { BrowserRouter, Link, Navigate, Route, Routes, useOutlet } from 'react-router-dom'
+import { getToken, logout } from './auth.js'
+import AuthForm from './AuthForm.jsx'
+
+function Layout() {
+  return (
+    <>
+      <header className="site-header">
+        <Link to="/">Hexlet Chat</Link>
+        {getToken() && <button onClick={logout}>Выйти</button>}
+      </header>
+      {useOutlet()}
+    </>
+  )
+}
+
+function AuthPage({ signup }) {
+  return getToken() ? <Navigate to="/" replace /> : <AuthForm signup={signup} />
+}
 
 function ProtectedChat({ socket }) {
   return getToken() ? <Chat socket={socket} /> : <Navigate to="/login" replace />
@@ -21,9 +37,12 @@ export default function App({ socket }) {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<ProtectedChat socket={socket} />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="*" element={<NotFound />} />
+        <Route element={<Layout />}>
+          <Route path="/" element={<ProtectedChat socket={socket} />} />
+          <Route path="/login" element={<AuthPage key="login" />} />
+          <Route path="/signup" element={<AuthPage key="signup" signup />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   )

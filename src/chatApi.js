@@ -1,4 +1,4 @@
-import { getToken } from './auth.js'
+import { getToken, logout } from './auth.js'
 
 export async function request(resource, data, method = data ? 'POST' : 'GET') {
   const token = getToken()
@@ -12,9 +12,7 @@ export async function request(resource, data, method = data ? 'POST' : 'GET') {
     body: JSON.stringify(data),
   })
   if (response.status === 401 && token === getToken()) {
-    localStorage.removeItem('token')
-    localStorage.removeItem('username')
-    window.location.replace('/login')
+    logout()
   }
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return response.json()

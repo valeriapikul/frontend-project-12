@@ -1,8 +1,5 @@
 body {
   margin: 0;
-  display: grid;
-  min-height: 100vh;
-  place-items: center;
   font: 1rem system-ui, sans-serif;
   background: #f3f6fb;
   color: #172a46;
@@ -10,6 +7,36 @@ body {
 }
 
 h1 { margin: 0; }
+#root {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: 4rem 1fr;
+  place-items: center;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  box-sizing: border-box;
+}
+.site-header {
+  place-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: max(4vw, (100vw - 68rem) / 2);
+  background: white;
+}
+a { color: #2456bd; }
+.site-header a { font-weight: 700; text-decoration: none; font-size: 1.2rem; }
+.site-header button {
+  background: white;
+  color: #2456bd;
+  border: 1px solid;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  font: inherit;
+}
+.login > a { display: inline-block; margin-top: 1rem; }
+.login small { display: block; padding-top: 0.25rem; }
 p { color: #465e7d; }
 
 .login {
@@ -59,7 +86,7 @@ p { color: #465e7d; }
   display: grid;
   grid-template-columns: min(14rem, 29%) 1fr;
   width: min(68rem, 96vw);
-  height: 90dvh;
+  height: max(18rem, 100dvh - 6rem);
   background: white;
   border-radius: 1rem;
   overflow: hidden;
