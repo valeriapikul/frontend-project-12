@@ -49,3 +49,8 @@ p { color: #465e7d; }
 }
 
 .login button:hover { background: #194397; }
+
+.login [role="alert"] {
+  margin: 0;
+  color: #b42318;
+}
