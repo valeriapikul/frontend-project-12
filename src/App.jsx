@@ -1,32 +1,10 @@
-import { useEffect, useState } from 'react'
+import Chat from './Chat.jsx'
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom'
 import { getToken } from './auth.js'
 import Login from './Login.jsx'
 
 function ProtectedChat({ socket }) {
   return getToken() ? <Chat socket={socket} /> : <Navigate to="/login" replace />
-}
-
-function Chat({ socket }) {
-  const [connected, setConnected] = useState(socket.connected)
-
-  useEffect(() => {
-    const update = () => setConnected(socket.connected)
-    socket.on('connect', update)
-    socket.on('disconnect', update)
-    update()
-    return () => {
-      socket.off('connect', update)
-      socket.off('disconnect', update)
-    }
-  }, [socket])
-
-  return (
-    <main>
-      <h1>Hexlet Chat</h1>
-      <p role="status">{connected ? 'Сервер подключён' : 'Подключение к серверу…'}</p>
-    </main>
-  )
 }
 
 function NotFound() {

@@ -54,3 +54,75 @@ p { color: #465e7d; }
   margin: 0;
   color: #b42318;
 }
+
+.chat {
+  display: grid;
+  grid-template-columns: min(14rem, 29%) 1fr;
+  width: min(68rem, 96vw);
+  height: 90dvh;
+  background: white;
+  border-radius: 1rem;
+  overflow: hidden;
+  text-align: left;
+  overflow-wrap: anywhere;
+  box-shadow: 0 8px 32px #172a4612;
+}
+
+.chat nav {
+  background: #e6edf9;
+  overflow: auto;
+  padding: 0 0.5rem;
+}
+
+.chat h2 {
+  margin: 0;
+  padding: 1rem;
+  font-size: 1.1rem;
+}
+
+.chat section {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.chat [role="log"] {
+  overflow: auto;
+  border-block: 1px solid #e6edf9;
+  padding-inline: 1rem;
+  white-space: pre-wrap;
+}
+
+.chat strong { color: #172a46; }
+.chat footer { padding: 1rem; }
+.chat form { display: flex; gap: 0.5rem; }
+
+.chat input, .chat button {
+  font: inherit;
+  padding: 0.65rem;
+  border-radius: 0.5rem;
+}
+
+.chat input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #aebdd0;
+}
+
+.chat button {
+  border: none;
+  background: #2456bd;
+  color: white;
+  cursor: pointer;
+}
+
+.chat button:disabled { opacity: 0.6; cursor: default; }
+.chat nav button { width: 100%; text-align: left; }
+.chat nav button[aria-pressed="false"] { background: transparent; color: inherit; }
+.chat nav button:hover { background: #194397; color: white; }
+
+@media (max-width: 32rem) {
+  .chat form { flex-direction: column; }
+  .chat h2, .chat nav button { padding: 0.7rem 0.2rem; font-size: 0.9rem; }
+}

@@ -10,8 +10,9 @@ export async function login(credentials) {
   if (response.status === 401) return false
   if (!response.ok) throw new Error('Login failed')
 
-  const { token } = await response.json()
+  const { token, username } = await response.json()
   if (typeof token !== 'string' || !token) throw new Error('Missing token')
   localStorage.setItem('token', token)
+  localStorage.setItem('username', username ?? credentials.username)
   return true
 }
