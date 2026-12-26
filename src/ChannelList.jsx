@@ -122,7 +122,9 @@ export default function ChannelList({ channels, currentId, onRemove }) {
       </header>
       {channels.map(({ id, name, removable }) => (
         <div className="channel" key={id} ref={id === currentId ? active : null}>
-          <button aria-pressed={id === currentId} onClick={() => selectChannel(id)}># {name}</button>
+          <button aria-label={`# ${name}`} aria-pressed={id === currentId} onClick={() => selectChannel(id)}>
+            <span aria-hidden="true">#</span>{name}
+          </button>
           {removable && (
             <details name="channels" onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
