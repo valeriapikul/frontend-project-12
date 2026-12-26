@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { notifyError } from './notifications.js'
+import { useNotifications } from './notifications.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { request } from './chatApi.js'
@@ -13,13 +13,14 @@ function appendMessage(messages, message) {
 
 function Composer({ channelId, onMessage }) {
   const { t } = useTranslation()
+  const { notifyError } = useNotifications()
   const [draft, setDraft] = useState('')
   const send = useMutation({
     networkMode: 'always',
     mutationFn: body => request('messages', {
       body: cleanText(body), channelId, username: localStorage.getItem('username'),
     }),
-    onError: error => notifyError(t, error, 'chat.sendError'),
+    onError: error => notifyError(error, 'chat.sendError'),
     onSuccess: (message) => {
       setDraft('')
       onMessage(message)
@@ -50,6 +51,7 @@ function Composer({ channelId, onMessage }) {
 
 export default function Chat({ socket }) {
   const { t } = useTranslation()
+  const { notifyError } = useNotifications()
   const [connected, setConnected] = useState(socket.connected)
   const incoming = useRef(null)
   const channels = useQuery({
@@ -103,7 +105,7 @@ export default function Chat({ socket }) {
     }
     const disconnect = () => {
       setConnected(false)
-      notifyError(t, null, 'common.networkError')
+      notifyError(null, 'common.networkError')
     }
     socket.on('newMessage', receive)
     socket.on('newChannel', refreshChannels)
@@ -119,7 +121,7 @@ export default function Chat({ socket }) {
       socket.off('connect', refresh)
       socket.off('disconnect', disconnect)
     }
-  }, [client, socket, receive, removeChannel, t])
+  }, [client, socket, receive, removeChannel, notifyError])
 
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight

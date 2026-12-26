@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import toast from 'react-hot-toast'
-import { notifyError } from './notifications.js'
+import { useNotifications } from './notifications.js'
 import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
@@ -10,6 +9,7 @@ import { useChatStore } from './chatStore.js'
 
 function ChannelDialog({ action, channel, channels, onRemove }) {
   const { t } = useTranslation()
+  const { notifySuccess, notifyError } = useNotifications()
   const checkLength = hasLength({ min: 3, max: 20 }, t('validation.length'))
   const dialog = useRef(null)
   const input = useRef(null)
@@ -35,9 +35,9 @@ function ChannelDialog({ action, channel, channels, onRemove }) {
       const path = `channels/${channel.id}`
       return removing ? request(path, undefined, 'DELETE') : request(path, { name }, 'PATCH')
     },
-    onError: error => notifyError(t, error, 'channels.error'),
+    onError: error => notifyError(error, 'channels.error'),
     onSuccess: (result) => {
-      toast.success(t(`channels.success.${action}`))
+      notifySuccess(t(`channels.success.${action}`))
       if (removing) {
         onRemove(result)
       } else {
@@ -118,7 +118,7 @@ export default function ChannelList({ channels, currentId, onRemove }) {
     <nav aria-label={t('channels.title')}>
       <header>
         <h2>{t('channels.title')}</h2>
-        <button aria-label={t('channels.add')} onClick={() => setModal({ action: 'add' })}>+</button>
+        <button title={t('channels.add')} onClick={() => setModal({ action: 'add' })}>+</button>
       </header>
       {channels.map(({ id, name, removable }) => (
         <div className="channel" key={id} ref={id === currentId ? active : null}>
@@ -127,7 +127,10 @@ export default function ChannelList({ channels, currentId, onRemove }) {
             <details name="channels" onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
             }}>
-              <summary aria-label={t('channels.manage', { name })}>▾</summary>
+              <summary role="button" aria-description={name}>
+                <span className="visually-hidden">{t('channels.manage')}</span>
+                <span aria-hidden="true">▾</span>
+              </summary>
               <button onClick={event => open(event, 'rename', id)}>{t('channels.renameButton')}</button>
               <button onClick={event => open(event, 'remove', id)}>{t('common.remove')}</button>
             </details>

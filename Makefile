@@ -1,7 +1,10 @@
-.PHONY: build start
+.PHONY: build install start
 
 build:
 	npm run build
 
+install:
+	npm ci
+
 start:
-	npx start-server -s ./dist
+	npm start

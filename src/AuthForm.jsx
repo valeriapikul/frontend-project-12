@@ -1,4 +1,4 @@
-import { notifyError } from './notifications.js'
+import { useNotifications } from './notifications.js'
 import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
@@ -23,6 +23,7 @@ const signupRules = (t) => ({
 
 export default function AuthForm({ signup }) {
   const { t } = useTranslation()
+  const { notifyError } = useNotifications()
   const navigate = useNavigate()
   const [error, setError] = useState('')
   const form = useForm({
@@ -45,7 +46,7 @@ export default function AuthForm({ signup }) {
       }
     } catch (reason) {
       const key = signup ? 'auth.signupError' : 'auth.loginError'
-      notifyError(t, reason, key)
+      notifyError(reason, key)
       setError(t(key))
     }
   }
@@ -67,7 +68,7 @@ export default function AuthForm({ signup }) {
     <main className="login">
       <h1>{signup ? t('auth.registration') : t('auth.loginTitle')}</h1>
       <form noValidate onSubmit={form.onSubmit(handleSubmit)}>
-        {field('username', t('auth.username'), 'username')}
+        {field('username', t(signup ? 'auth.username' : 'auth.nickname'), 'username')}
         {field('password', t('auth.password'), signup ? 'new-password' : 'current-password')}
         {signup && field('confirmPassword', t('auth.confirmPassword'), 'new-password')}
         {error && <p role="alert">{error}</p>}

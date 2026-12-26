@@ -1,13 +1,17 @@
 import { useEffect } from 'react'
-import { Toaster } from 'react-hot-toast'
-import { notifyError } from './notifications.js'
+import toast, { Toaster } from 'react-hot-toast'
+import { useNotifications } from './notifications.js'
 
-export default function Notifications({ i18n }) {
+export default function Notifications() {
+  const { notifyError, toasterId } = useNotifications()
   useEffect(() => {
-    const offline = () => notifyError(i18n.t, null, 'common.networkError')
+    const offline = () => notifyError(null, 'common.networkError')
     if (!navigator.onLine) offline()
     window.addEventListener('offline', offline)
-    return () => window.removeEventListener('offline', offline)
-  }, [i18n])
-  return <Toaster position="top-right" />
+    return () => {
+      window.removeEventListener('offline', offline)
+      toast.removeAll(toasterId)
+    }
+  }, [notifyError, toasterId])
+  return <Toaster toasterId={toasterId} position="top-right" />
 }
