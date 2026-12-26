@@ -129,12 +129,18 @@ export default function ChannelList({ channels, currentId, onRemove }) {
             <details name="channels" onBlur={(event) => {
               if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false
             }}>
-              <summary role="button" aria-description={name}>
+              <summary role="button" aria-haspopup="menu" aria-description={name}>
                 <span className="visually-hidden">{t('channels.manage')}</span>
                 <span aria-hidden="true">▾</span>
               </summary>
-              <button onClick={event => open(event, 'rename', id)}>{t('channels.renameButton')}</button>
-              <button onClick={event => open(event, 'remove', id)}>{t('common.remove')}</button>
+              <div role="menu" aria-label={name}>
+                <button role="menuitem" onClick={event => open(event, 'rename', id)}>
+                  {t('channels.renameButton')}
+                </button>
+                <button role="menuitem" onClick={event => open(event, 'remove', id)}>
+                  {t('common.remove')}
+                </button>
+              </div>
             </details>
           )}
         </div>
