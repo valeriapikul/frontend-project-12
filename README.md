@@ -1,6 +1,6 @@
 # Чат (Slack)
 
-[Открыть чат на Render](https://hexlet-chat-valeriapikul.onrender.com/)
+[Открыть чат на Railway](https://hexlet-chat-production-da18e9c1.up.railway.app/)
 
 [![hexlet-check](https://github.com/valeriapikul/frontend-project-12/actions/workflows/hexlet-check.yml/badge.svg)](https://github.com/valeriapikul/frontend-project-12/actions)
 
@@ -33,9 +33,12 @@ npm ci
 Для разработки оставьте сервер запущенным и выполните `npm run dev` во втором терминале.
 Vite проксирует запросы к API и Socket.IO на порт 5001.
 
-## Render
+## Развёртывание на Railway
 
-Сервис подключён по публичному адресу репозитория. Чтобы опубликовать изменения из `main`, выберите в Render **Manual Deploy → Deploy latest commit**. Для развёртывания через Blueprint предусмотрен `render.yaml`.
+Railway устанавливает зависимости автоматически. В настройках сервиса `hexlet-chat` указаны две команды:
+
+- **Build Command** — `npm run build` собирает приложение в `dist`.
+- **Start Command** — `npm start` запускает сервер, который раздаёт файлы из `dist`.
 
 ---
 
@@ -54,7 +57,7 @@ Vite проксирует запросы к API и Socket.IO на порт 5001.
 
 Для Sentry или Bugsink задайте публичный DSN проекта в `VITE_SENTRY_DSN`.
 Локально добавьте переменную в `.env.local` и перезапустите Vite.
-На Render добавьте её в Environment и запустите новую сборку. Без DSN отправка отключена.
+На Railway добавьте её во вкладке **Variables** сервиса `hexlet-chat` и запустите новую сборку. Без DSN отправка отключена.
 
 Для проверки откройте чат и выполните в консоли браузера
 `setTimeout(() => { throw new Error('Hexlet Chat monitoring test') }, 0)`.
