@@ -75,7 +75,8 @@ p { color: #465e7d; }
   cursor: pointer;
 }
 
-.login button:hover { background: #194397; }
+.login button:enabled:hover { background: #194397; }
+.login button:disabled { opacity: 0.6; cursor: default; }
 
 .login [role="alert"] {
   margin: 0;

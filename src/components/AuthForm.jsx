@@ -31,7 +31,11 @@ export default function AuthForm({ signup }) {
     validate: signup ? signupRules(t) : undefined,
   })
 
-  const handleSubmit = async ({ username, password }) => {
+  const { username, password, confirmPassword } = form.values
+  const incomplete = !username.trim() || !password.trim() || (signup && !confirmPassword.trim())
+
+  const handleSubmit = async () => {
+    if (incomplete || form.submitting) return
     setError('')
     try {
       const success = await authenticate(signup ? 'signup' : 'login', {
@@ -57,7 +61,7 @@ export default function AuthForm({ signup }) {
       <div>
         <label htmlFor={name}>{label}</label>
         <input id={name} name={name} type={name === 'username' ? 'text' : 'password'}
-          autoComplete={autoComplete} required={signup} {...form.getInputProps(name, { withError: false })}
+          autoComplete={autoComplete} required {...form.getInputProps(name, { withError: false })}
           aria-invalid={Boolean(message)} aria-describedby={message ? `${name}-error` : undefined} />
         {message && <small id={`${name}-error`} role="alert">{message}</small>}
       </div>
@@ -72,7 +76,9 @@ export default function AuthForm({ signup }) {
         {field('password', t('auth.password'), signup ? 'new-password' : 'current-password')}
         {signup && field('confirmPassword', t('auth.confirmPassword'), 'new-password')}
         {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={form.submitting}>{signup ? t('auth.signup') : t('auth.login')}</button>
+        <button type="submit" disabled={incomplete || form.submitting}>
+          {signup ? t('auth.signup') : t('auth.login')}
+        </button>
       </form>
       {signup ? <Link to="/login">{t('auth.login')}</Link> : <Link to="/signup">{t('auth.registration')}</Link>}
     </main>
