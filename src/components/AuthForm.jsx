@@ -1,25 +1,10 @@
 import { useNotifications } from '../notifications.js'
 import { useTranslation } from 'react-i18next'
-import { useForm } from '@mantine/form'
+import { schemaResolver, useForm } from '@mantine/form'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { authenticate } from '../auth.js'
-
-const signupRules = (t) => ({
-  username(value) {
-    const name = value.trim()
-    if (!name) return t('validation.required')
-    return name.length < 3 || name.length > 20 ? t('validation.length') : null
-  },
-  password(value) {
-    if (!value) return t('validation.required')
-    return value.length < 6 ? t('validation.passwordLength') : null
-  },
-  confirmPassword(value, values) {
-    if (!value) return t('validation.required')
-    return value !== values.password ? t('validation.mismatch') : null
-  },
-})
+import { createAuthSchema } from '../authSchema.js'
 
 export default function AuthForm({ signup }) {
   const { t } = useTranslation()
@@ -28,7 +13,7 @@ export default function AuthForm({ signup }) {
   const [error, setError] = useState('')
   const form = useForm({
     initialValues: { username: '', password: '', confirmPassword: '' },
-    validate: signup ? signupRules(t) : undefined,
+    validate: schemaResolver(createAuthSchema(t, signup)),
   })
 
   const { username, password, confirmPassword } = form.values
