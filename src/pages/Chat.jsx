@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { useNotifications } from './notifications.js'
+import { useNotifications } from '../notifications.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { request } from './chatApi.js'
-import { cleanText } from './profanity.js'
-import { useChatStore } from './chatStore.js'
-import ChannelList from './ChannelList.jsx'
+import { request } from '../chatApi.js'
+import { cleanText } from '../profanity.js'
+import { useChatStore } from '../chatStore.js'
+import ChannelList from '../components/ChannelList.jsx'
 
 function appendMessage(messages, message) {
   return messages.some(item => item.id === message.id) ? messages : [...messages, message]

@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { useNotifications } from './notifications.js'
+import { useNotifications } from '../notifications.js'
 import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
-import { request } from './chatApi.js'
-import { cleanText } from './profanity.js'
-import { useChatStore } from './chatStore.js'
+import { request } from '../chatApi.js'
+import { cleanText } from '../profanity.js'
+import { useChatStore } from '../chatStore.js'
 
 function ChannelDialog({ action, channel, channels, onRemove }) {
   const { t } = useTranslation()

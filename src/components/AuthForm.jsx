@@ -1,9 +1,9 @@
-import { useNotifications } from './notifications.js'
+import { useNotifications } from '../notifications.js'
 import { useTranslation } from 'react-i18next'
 import { useForm } from '@mantine/form'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { authenticate } from './auth.js'
+import { authenticate } from '../auth.js'
 
 const signupRules = (t) => ({
   username(value) {

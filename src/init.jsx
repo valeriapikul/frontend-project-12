@@ -1,5 +1,5 @@
 import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import Notifications from './Notifications.jsx'
+import Notifications from './components/Notifications.jsx'
 import { createNotifications, NotificationContext } from './notifications.js'
 import { createInstance } from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'

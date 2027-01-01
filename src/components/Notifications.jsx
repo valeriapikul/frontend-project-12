@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import toast, { Toaster } from 'react-hot-toast'
-import { useNotifications } from './notifications.js'
+import { useNotifications } from '../notifications.js'
 
 export default function Notifications() {
   const { notifyError, toasterId } = useNotifications()
